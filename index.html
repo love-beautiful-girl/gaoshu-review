@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高数第一章交互复习 · 函数 极限 连续</title>
+  <link rel="icon" type="image/x-icon" href="./app.ico" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <button type="button" class="brand-badge brand-badge-btn" id="chapterMenuBtn" title="切换章节（全书 1–6 章）" aria-label="切换章节（全书 1–6 章）" aria-expanded="false">Σ</button>
+        <div class="brand-text" id="brandText">
+          <h1 id="brandTitle">高数第一章精解</h1>
+          <p id="brandSubtitle">函数 · 极限 · 连续 · 104题</p>
+        </div>
+        <button class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" title="收起左侧栏" aria-label="收起左侧栏">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1.8" y="2.4" width="12.4" height="11.2" rx="2"/>
+            <line x1="5.8" y1="2.4" x2="5.8" y2="13.6"/>
+            <polyline points="10.4,5.8 8.2,8 10.4,10.2"/>
+          </svg>
+        </button>
+        <button class="icon-btn mobile-close" id="sidebarCloseBtn" title="收起菜单">✕</button>
+      </div>
+
+      <!-- Full-Sidebar Chapter Switcher View (replaces entire sidebar body) -->
+      <div class="chapter-switcher-view" id="chapterSwitcherView" hidden>
+        <div class="switcher-top-bar">
+          <button type="button" class="switcher-back-btn" id="switcherBackTopBtn">← 返回当前章</button>
+          <span class="switcher-summary-pill" id="switcherSummaryPill">1/6 章已加载</span>
+        </div>
+        <div class="switcher-progress-card">
+          <div class="switcher-prog-head">
+            <span>全书总进度</span>
+            <span class="mono-num" id="bookProgressText">0 / 104</span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:0">
+            <div class="progress-fill mastered" id="bookProgressBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="chapter-list" id="chapterList"></div>
+        <div class="switcher-bottom-bar">
+          <button type="button" class="switcher-back-btn full" id="switcherBackBottomBtn">← 返回当前章</button>
+        </div>
+      </div>
+
+      <!-- Normal Sidebar Body -->
+      <div class="sidebar-normal-body" id="sidebarNormalBody">
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab active" data-tab="practice">
+          <span class="nav-icon">✎</span>
+          <span>刷题练习</span>
+          <span class="nav-pill" id="navPracticeCount">104</span>
+        </button>
+        <button class="nav-tab" data-tab="notes">
+          <span class="nav-icon">▤</span>
+          <span>核心速查</span>
+          <span class="nav-pill" id="navNotesCount">4节</span>
+        </button>
+        <button class="nav-tab" data-tab="quiz">
+          <span class="nav-icon">⏱</span>
+          <span>考前自测</span>
+        </button>
+        <button class="nav-tab" data-tab="lab">
+          <span class="nav-icon">∿</span>
+          <span>图像实验室</span>
+        </button>
+      </nav>
+
+      <!-- Overall Progress -->
+      <div class="sidebar-card progress-summary">
+        <div class="card-head">
+          <span>复习进度</span>
+          <span class="mono-num" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill mastered" id="barMastered" style="width:0%"></div>
+          <div class="progress-fill wrong" id="barWrong" style="width:0%"></div>
+        </div>
+        <div class="stat-grid">
+          <button class="mini-stat" data-quick="mastered" title="查看已掌握">
+            <strong id="statMastered" class="c-emerald">0</strong>
+            <span>已掌握</span>
+          </button>
+          <button class="mini-stat" data-quick="wrong" title="查看错题本">
+            <strong id="statWrong" class="c-rose">0</strong>
+            <span>错题本</span>
+          </button>
+          <button class="mini-stat" data-quick="starred" title="查看收藏">
+            <strong id="statStarred" class="c-amber">0</strong>
+            <span>已收藏</span>
+          </button>
+          <button class="mini-stat" data-quick="unseen" title="查看未做">
+            <strong id="statUnseen" class="c-slate">104</strong>
+            <span>未刷</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Day Sprint Shortcuts -->
+      <div class="sidebar-card sprint-box">
+        <div class="card-head">
+          <span>⚡ 考前冲刺捷径</span>
+        </div>
+        <div class="chip-col">
+          <button class="sprint-btn" data-sprint="highfreq">
+            <span>🔥 高频必考母题</span>
+            <span class="sprint-meta" id="metaHighFreq"></span>
+          </button>
+          <button class="sprint-btn" data-sprint="mcq">
+            <span>☑ 只刷选择题练手感</span>
+            <span class="sprint-meta" id="metaMcq"></span>
+          </button>
+          <button class="sprint-btn" data-sprint="trap">
+            <span>⚠ 易错陷阱题</span>
+            <span class="sprint-meta" id="metaTrap"></span>
+          </button>
+          <button class="sprint-btn" data-sprint="wrong">
+            <span>📕 攻克我的错题本</span>
+            <span class="sprint-meta" id="metaWrong">0</span>
+          </button>
+          <button class="sprint-btn" data-sprint="starred">
+            <span>⭐ 考前再看收藏</span>
+            <span class="sprint-meta" id="metaStarred">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Progress -->
+      <div class="sidebar-card">
+        <div class="card-head">
+          <span>各节掌握情况</span>
+        </div>
+        <div class="section-list" id="sectionProgressList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="text-btn" id="exportBtn">导出进度</button>
+        <button class="text-btn" id="importBtn">导入</button>
+        <button class="text-btn danger" id="resetBtn">重置</button>
+        <input type="file" id="importFileInput" accept=".json" hidden />
+      </div>
+      </div><!-- /sidebar-normal-body -->
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="sidebarOpenBtn" title="打开菜单">☰</button>
+          <div class="view-title-wrap">
+            <h2 id="viewTitle">刷题练习</h2>
+            <p class="view-subtitle" id="viewSubtitle">第一章 函数 极限 连续 · 习题精选精解</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="streak-badge" id="streakBadge" title="连续答对选择题/自评答对">
+            <span>🔥 连对</span>
+            <strong id="streakCount">0</strong>
+          </div>
+          <button class="ghost-btn" id="glossaryBtn" title="零基础名词速查">📖 名词速查</button>
+          <button class="ghost-btn" id="toggleAgentBtn" title="打开/收起右侧伴学智能体">🤖 伴学智能体</button>
+          <button class="ghost-btn" id="shortcutHelpBtn" title="快捷键说明">⌨ 快捷键</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: PRACTICE -->
+      <section class="tab-panel active" id="tab-practice">
+        <!-- Filter Toolbar -->
+        <div class="filter-bar">
+          <div class="filter-row">
+            <div class="seg-group" id="sectionFilter">
+              <button class="seg-btn active" data-sec="0">全部</button>
+              <button class="seg-btn" data-sec="1">一·函数</button>
+              <button class="seg-btn" data-sec="2">二·极限</button>
+              <button class="seg-btn" data-sec="3">三·无穷小</button>
+              <button class="seg-btn" data-sec="4">四·连续间断</button>
+            </div>
+            <div class="mode-toggle" id="viewModeToggle">
+              <button class="seg-btn active" data-mode="focus">单题专注</button>
+              <button class="seg-btn" data-mode="list">题目列表</button>
+            </div>
+          </div>
+
+          <div class="filter-row secondary">
+            <select id="typeFilter" class="filter-select" aria-label="按题型筛选">
+              <option value="0">全部题型 (27种)</option>
+            </select>
+            <select id="kindFilter" class="filter-select" aria-label="按题目类型筛选">
+              <option value="all">全部类型</option>
+              <option value="mcq">选择题</option>
+              <option value="fill">填空题</option>
+              <option value="solve">解答/计算题</option>
+              <option value="proof">证明题</option>
+            </select>
+            <select id="statusFilter" class="filter-select" aria-label="按状态筛选">
+              <option value="all">全部状态</option>
+              <option value="unseen">未做</option>
+              <option value="wrong">错题本</option>
+              <option value="starred">已收藏</option>
+              <option value="mastered">已掌握</option>
+            </select>
+            <select id="tagFilter" class="filter-select" aria-label="按重点标签筛选">
+              <option value="all">全部标签</option>
+              <option value="高频必考">高频必考</option>
+              <option value="易错陷阱">易错陷阱</option>
+              <option value="经典母题">经典母题</option>
+              <option value="技巧题">技巧题</option>
+            </select>
+            <div class="search-wrap">
+              <input type="text" id="searchInput" class="search-input" placeholder="搜题号(如 56)或关键词..." />
+              <button class="clear-search" id="clearSearchBtn" hidden>✕</button>
+            </div>
+            <button class="ghost-btn compact" id="resetFiltersBtn">清空筛选</button>
+          </div>
+        </div>
+
+        <!-- Focus Mode View -->
+        <div id="focusContainer" class="focus-container">
+          <!-- Sticky Left-Side Question Map -->
+          <aside class="q-map-panel">
+            <div class="q-map-head">
+              <div class="q-map-title-row">
+                <span id="qMapTitle">题号导览（1–104）</span>
+                <button class="text-link-btn" id="mapShowAllBtn" hidden>显示全部</button>
+              </div>
+              <div class="q-map-sub" id="qMapSub">当前显示全部 104 题</div>
+              <div class="legend">
+                <span><i class="dot mastered"></i>已掌握</span>
+                <span><i class="dot wrong"></i>错题</span>
+                <span><i class="dot starred"></i>收藏</span>
+                <span><i class="dot unseen"></i>未刷</span>
+              </div>
+            </div>
+            <div class="q-map-grid" id="qMapGrid"></div>
+          </aside>
+
+          <div class="focus-main">
+            <div class="focus-nav-row">
+              <div class="focus-index-info">
+                <span id="focusCounter">第 1 / 104 题</span>
+                <div class="jump-wrap">
+                  <button class="ghost-btn compact" id="randomNextBtn">🎲 随机一题</button>
+                </div>
+              </div>
+              <div class="focus-arrows">
+                <button class="nav-arrow" id="prevQBtn">← 上一题</button>
+                <button class="nav-arrow primary" id="nextQBtn">下一题 →</button>
+              </div>
+            </div>
+
+            <article class="question-card" id="questionCard"></article>
+          </div>
+        </div>
+
+        <!-- List Mode View -->
+        <div id="listContainer" class="list-container" hidden>
+          <div class="list-summary" id="listSummary"></div>
+          <div class="q-list" id="qList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CORE NOTES -->
+      <section class="tab-panel" id="tab-notes">
+        <div class="notes-header">
+          <div class="seg-group" id="notesSectionFilter">
+            <button class="seg-btn active" data-nsec="0">全部4节</button>
+            <button class="seg-btn" data-nsec="1">一·函数</button>
+            <button class="seg-btn" data-nsec="2">二·极限</button>
+            <button class="seg-btn" data-nsec="3">三·无穷小</button>
+            <button class="seg-btn" data-nsec="4">四·连续间断</button>
+          </div>
+          <div class="notes-actions">
+            <button class="ghost-btn compact" id="toggleRecallModeBtn">👁 开启背诵遮挡模式</button>
+            <button class="ghost-btn compact" id="expandAllCardsBtn">全部展开</button>
+          </div>
+        </div>
+        <div class="notes-tip">
+          💡 点击「背诵遮挡模式」可以把关键公式先盖住，点击单个公式即可揭晓，非常适合考前快速过一遍！
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </section>
+
+      <!-- TAB 3: QUICK QUIZ -->
+      <section class="tab-panel" id="tab-quiz">
+        <div id="quizSetup" class="quiz-setup-card">
+          <div class="quiz-hero">
+            <h3>考前模拟自测</h3>
+            <p id="quizHeroDesc">随机抽取第一章习题模拟考场节奏，交卷后自动统计各题型得分，错题一键加入错题本。</p>
+          </div>
+
+          <div class="quiz-config-grid">
+            <div class="cfg-block">
+              <label>抽取范围</label>
+              <div class="seg-group wrap" id="quizScopeGroup">
+                <button class="seg-btn active" data-scope="0">全章综合</button>
+                <button class="seg-btn" data-scope="1">第一节 函数</button>
+                <button class="seg-btn" data-scope="2">第二节 极限</button>
+                <button class="seg-btn" data-scope="3">第三节 无穷小</button>
+                <button class="seg-btn" data-scope="4">第四节 连续间断</button>
+                <button class="seg-btn" data-scope="wrong">错题专项</button>
+              </div>
+            </div>
+            <div class="cfg-block">
+              <label>题型构成</label>
+              <div class="seg-group wrap" id="quizKindGroup">
+                <button class="seg-btn active" data-qkind="mcq">纯选择题（自动判分）</button>
+                <button class="seg-btn" data-qkind="obj">选择+填空</button>
+                <button class="seg-btn" data-qkind="all">全题型混合</button>
+              </div>
+            </div>
+            <div class="cfg-block">
+              <label>题量</label>
+              <div class="seg-group wrap" id="quizCountGroup">
+                <button class="seg-btn" data-count="10">10 题快练</button>
+                <button class="seg-btn active" data-count="20">20 题标准</button>
+                <button class="seg-btn" data-count="999">全部符合条件</button>
+              </div>
+            </div>
+            <div class="cfg-block">
+              <label>限时（可选）</label>
+              <div class="seg-group wrap" id="quizTimeGroup">
+                <button class="seg-btn" data-mins="0">不限时</button>
+                <button class="seg-btn active" data-mins="20">20 分钟</button>
+                <button class="seg-btn" data-mins="40">40 分钟</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-start-row">
+            <span id="quizPoolInfo" class="muted">当前题池共 -- 题</span>
+            <button class="primary-btn lg" id="startQuizBtn">开始自测 →</button>
+          </div>
+        </div>
+
+        <div id="quizRunning" class="quiz-running" hidden>
+          <div class="quiz-bar">
+            <div class="quiz-bar-left">
+              <span id="quizProgressLabel">第 1 / 20 题</span>
+              <span class="quiz-timer" id="quizTimer">20:00</span>
+            </div>
+            <div class="quiz-bar-right">
+              <button class="ghost-btn compact" id="quitQuizBtn">退出</button>
+              <button class="primary-btn compact" id="submitQuizBtn">交卷看成绩</button>
+            </div>
+          </div>
+          <div class="quiz-card" id="quizCard"></div>
+          <div class="quiz-dots" id="quizDots"></div>
+        </div>
+
+        <div id="quizResult" class="quiz-result" hidden></div>
+      </section>
+
+      <!-- TAB 4: INTERACTIVE PLOT LAB -->
+      <section class="tab-panel" id="tab-lab">
+        <div class="lab-banner" id="labBanner" hidden></div>
+        <div class="lab-layout">
+          <div class="lab-controls-card">
+            <h3 id="labTitle">经典函数与间断点可视化</h3>
+            <p class="muted" id="labSubtitle">选一个第一章高频母题函数，拖动 x 游标或参数滑块，直观感受左右极限与间断点类型。</p>
+            <div class="lab-presets" id="labPresets"></div>
+            <div class="lab-param-box" id="labParamBox"></div>
+            <div class="lab-probe-box">
+              <label for="probeSlider">探测点 $x_0$ = <strong id="probeXVal">0.00</strong></label>
+              <input type="range" id="probeSlider" min="-4" max="4" step="0.02" value="0" />
+              <div class="probe-readout" id="probeReadout"></div>
+            </div>
+            <div class="lab-explain" id="labExplain"></div>
+          </div>
+          <div class="lab-right-col">
+            <div class="lab-canvas-card">
+              <canvas id="plotCanvas" width="760" height="420"></canvas>
+              <div class="canvas-footer">
+                <span class="muted">在画布上移动鼠标可实时查看坐标 $(x, f(x))$ · 空心圆表示无定义端点</span>
+                <div class="zoom-controls">
+                  <button class="ghost-btn compact" id="labZoomOutBtn">－ 缩小</button>
+                  <button class="ghost-btn compact" id="labResetViewBtn">重置视角</button>
+                  <button class="ghost-btn compact" id="labZoomInBtn">＋ 放大</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Algebraic Chain for Probe Point x0 -->
+            <div class="lab-derive-card">
+              <div class="derive-head">
+                <h4>⚡ 当前探测点代数代入过程（拖动左侧 $x_0$ 滑块实时联动）</h4>
+                <div class="quick-probe-btns" id="quickProbeBtns"></div>
+              </div>
+              <div class="live-chain" id="liveAlgebraChain"></div>
+            </div>
+
+            <!-- Full Equation -> Graph Derivation Breakdown -->
+            <div class="lab-derive-card">
+              <div class="derive-head">
+                <h4>📐 从方程到图像：完整代数推导步骤</h4>
+                <span class="muted">看懂这 4 步，考试自己也能徒手画出草图</span>
+              </div>
+              <div class="derive-steps" id="labDeriveSteps"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right-Side Docked AI Tutor Agent Panel -->
+    <aside class="agent-panel" id="agentPanel" aria-label="伴学智能体">
+      <div
+        class="agent-resizer"
+        id="agentResizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="拖动调整伴学智能体宽度，双击恢复默认宽度"
+        title="拖动调整宽度，双击恢复默认"
+        tabindex="0"
+      ></div>
+      <div class="agent-head">
+        <div class="agent-head-left">
+          <div class="agent-avatar">🤖</div>
+          <div>
+            <div class="agent-title">伴学智能体</div>
+            <span class="agent-mode-badge" id="agentModeBadge">离线伴学</span>
+          </div>
+        </div>
+        <div class="agent-head-actions">
+          <button class="icon-btn sm" id="agentCfgBtn" title="接入在线大模型 API">⚙</button>
+          <button class="icon-btn sm" id="copyAgentPromptBtn" title="复制本题完整提问去问其他 AI">📋</button>
+          <button class="icon-btn sm" id="clearAgentChatBtn" title="清空本题对话">🗑</button>
+          <button class="icon-btn sm" id="closeAgentBtn" title="收起智能体面板">✕</button>
+        </div>
+      </div>
+
+      <div class="agent-context-bar" id="agentContextBar"></div>
+
+      <div class="agent-messages" id="agentMessages"></div>
+
+      <div class="agent-quick-chips" id="agentQuickChips"></div>
+
+      <div class="agent-composer">
+        <textarea id="agentInput" class="agent-input" rows="2" placeholder="针对当前题目提问，如：lg后面叫什么？为什么x=1要剔除？(Enter发送)"></textarea>
+        <button class="primary-btn agent-send-btn" id="agentSendBtn">发送</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Agent API Settings Modal -->
+  <div class="modal-overlay" id="agentSettingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙ 伴学智能体接口设置</h3>
+        <button class="icon-btn" id="closeAgentSettings">✕</button>
+      </div>
+      <p class="muted" style="margin:0 0 12px">默认使用<strong>离线伴学引擎</strong>（无需 Key，开箱即用）。若想实现完全自由的多轮对话，可填写任意 OpenAI 兼容接口（密钥仅保存在你本机浏览器）。</p>
+      <div class="agent-preset-row">
+        <button type="button" class="quick-probe-btn" data-api-preset="deepseek">DeepSeek</button>
+        <button type="button" class="quick-probe-btn" data-api-preset="qwen">通义千问</button>
+        <button type="button" class="quick-probe-btn" data-api-preset="gemini">Gemini</button>
+        <button type="button" class="quick-probe-btn" data-api-preset="openai">OpenAI</button>
+        <button type="button" class="quick-probe-btn" data-api-preset="ollama">本地 Ollama</button>
+      </div>
+      <label class="ag-field ag-check"><input type="checkbox" id="agEnabled" /><span>启用在线大模型回答（失败时自动回退离线模式）</span></label>
+      <label class="ag-field"><span>Base URL</span><input type="text" id="agBaseUrl" class="fill-input" placeholder="https://api.deepseek.com/v1" /></label>
+      <label class="ag-field"><span>模型名称 (Model)</span><input type="text" id="agModel" class="fill-input" placeholder="deepseek-chat" /></label>
+      <label class="ag-field"><span>API Key（本地 Ollama 可留空）</span><input type="password" id="agApiKey" class="fill-input" placeholder="sk-..." /></label>
+      <div class="ag-test-status" id="agentTestStatus" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button type="button" class="ghost-btn" id="testAgentConnBtn">🔌 测试连接</button>
+        <button class="primary-btn" id="saveAgentSettings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Base Glossary Modal -->
+  <div class="modal-overlay" id="glossaryModal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3>📖 零基础数学名词 & 规则速查</h3>
+        <button class="icon-btn" id="closeGlossaryModal">✕</button>
+      </div>
+      <input type="text" id="glossarySearch" class="search-input glossary-search" placeholder="搜名词：如 真数 / lg / ln / 分母 / arcsin / 洛必达 / 泰勒 / 间断点..." />
+      <div class="glossary-list" id="glossaryList"></div>
+    </div>
+  </div>
+
+  <!-- Shortcut Modal -->
+  <div class="modal-overlay" id="shortcutModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⌨ 刷题快捷键</h3>
+        <button class="icon-btn" id="closeShortcutModal">✕</button>
+      </div>
+      <div class="shortcut-list">
+        <div><kbd>←</kbd> / <kbd>→</kbd><span>上一题 / 下一题</span></div>
+        <div><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd><span>选择题直接作答</span></div>
+        <div><kbd>K</kbd><span>展开 / 收起本题基础知识点</span></div>
+        <div><kbd>H</kbd><span>展开 / 收起解题提示</span></div>
+        <div><kbd>Space</kbd> / <kbd>Enter</kbd><span>展开 / 收起完整精解</span></div>
+        <div><kbd>S</kbd><span>收藏 / 取消收藏</span></div>
+        <div><kbd>M</kbd><span>标记 / 取消已掌握</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="./vendor/katex/auto-render.min.js"></script>
+  <script src="./data.js"></script>
+  <script src="./tutor.js?v=3"></script>
+  <script>window.CHAPTER_PARTS = window.CHAPTER_PARTS || {};</script>
+  <script src="./chapters/ch2a1.js" onerror="void 0"></script>
+  <script src="./chapters/ch2a2.js" onerror="void 0"></script>
+  <script src="./chapters/ch2b.js" onerror="void 0"></script>
+  <script src="./chapters/ch3a.js" onerror="void 0"></script>
+  <script src="./chapters/ch3b.js" onerror="void 0"></script>
+  <script src="./chapters/ch3b2.js" onerror="void 0"></script>
+  <script src="./chapters/ch3c.js" onerror="void 0"></script>
+  <script src="./chapters/ch4.js" onerror="void 0"></script>
+  <script src="./chapters/ch5.js" onerror="void 0"></script>
+  <script src="./chapters/ch6.js" onerror="void 0"></script>
+  <script src="./app.js?v=9"></script>
+  <script src="./agent.js?v=8"></script>
+</body>
+</html>
