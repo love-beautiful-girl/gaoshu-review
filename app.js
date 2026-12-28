@@ -1485,7 +1485,7 @@
               <strong>${ok ? "✓ 正确" : `✗ 错误（你选 ${userAns || "未作答"} · 正确 ${q.answer}）`}</strong>
             </div>
             <div style="font-size:14px;margin-bottom:6px">${fmtRich(q.prompt)}</div>
-            <div style="font-size:13.5px;color:#344054">${fmtRich(q.solution)}</div>
+            <div style="font-size:13.5px;color:var(--text-secondary)">${fmtRich(q.solution)}</div>
           </div>`;
       }
       return `
@@ -1497,7 +1497,7 @@
           </div>
           <div style="font-size:14px;margin-bottom:6px">${fmtRich(q.prompt)}</div>
           <div class="answer-line">参考答案：${fmtRich(q.answer)}</div>
-          <div style="font-size:13.5px;color:#344054">${fmtRich(q.solution)}</div>
+          <div style="font-size:13.5px;color:var(--text-secondary)">${fmtRich(q.solution)}</div>
         </div>`;
     }).join("");
 
@@ -1884,8 +1884,49 @@
     const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * W;
     const toPxY = (y) => H - ((y - yMin) / (yMax - yMin)) * H;
 
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const pal = isDark
+      ? {
+          bg: "#131924",
+          grid: "#212c3f",
+          axis: "#687893",
+          tick: "#96a4bc",
+          envelope: "#7c8ca8",
+          asymptote: "#f26d85",
+          breakLine: "#f0ab4c",
+          breakText: "#f4be6a",
+          curve: "#6ba3ff",
+          holeFill: "#131924",
+          probeLine: "rgba(52, 199, 140, 0.55)",
+          probeLeft: "#34c78c",
+          probeRight: "#f26d85",
+          tooltipBg: "rgba(11, 16, 26, 0.92)",
+          tooltipBorder: "#344460",
+          tooltipText: "#eef3fb",
+          hoverDot: "#6ba3ff"
+        }
+      : {
+          bg: "#fcfdff",
+          grid: "#edf0f5",
+          axis: "#98a2b3",
+          tick: "#667085",
+          envelope: "#98a2b3",
+          asymptote: "#c4324c",
+          breakLine: "#d99226",
+          breakText: "#b4690e",
+          curve: "#254d8a",
+          holeFill: "#ffffff",
+          probeLine: "rgba(15, 123, 85, 0.55)",
+          probeLeft: "#0f7b55",
+          probeRight: "#c4324c",
+          tooltipBg: "rgba(24,34,48,0.88)",
+          tooltipBorder: "transparent",
+          tooltipText: "#fff",
+          hoverDot: "#254d8a"
+        };
+
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#fcfdff";
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, W, H);
 
     // Grid with nice human-readable tick spacing (target ~6-9 ticks)
@@ -1898,7 +1939,7 @@
       if (norm <= 7) return 5 * pow;
       return 10 * pow;
     }
-    ctx.strokeStyle = "#edf0f5";
+    ctx.strokeStyle = pal.grid;
     ctx.lineWidth = 1;
     const xStep = niceStep(xMax - xMin, 8);
     const yStep = niceStep(yMax - yMin, 6);
@@ -1912,7 +1953,7 @@
     }
 
     // Axes
-    ctx.strokeStyle = "#98a2b3";
+    ctx.strokeStyle = pal.axis;
     ctx.lineWidth = 1.5;
     if (yMin <= 0 && yMax >= 0) {
       const py0 = toPxY(0);
@@ -1924,7 +1965,7 @@
     }
 
     // Axis ticks (x and y, keeping labels inside canvas bounds)
-    ctx.fillStyle = "#667085";
+    ctx.fillStyle = pal.tick;
     ctx.font = "11px ui-monospace, sans-serif";
     const pyAxis = yMin <= 0 && yMax >= 0 ? Math.min(H - 10, Math.max(14, toPxY(0) + 14)) : H - 8;
     for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax; x += xStep) {
@@ -1945,7 +1986,7 @@
     if (preset.envelopes) {
       ctx.save();
       ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = "#98a2b3";
+      ctx.strokeStyle = pal.envelope;
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(toPxX(xMin), toPxY(xMin)); ctx.lineTo(toPxX(xMax), toPxY(xMax)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(toPxX(xMin), toPxY(-xMin)); ctx.lineTo(toPxX(xMax), toPxY(-xMax)); ctx.stroke();
@@ -1956,9 +1997,9 @@
     if (preset.hLines) {
       ctx.save();
       ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = "#c4324c";
+      ctx.strokeStyle = pal.asymptote;
       ctx.lineWidth = 1.3;
-      ctx.fillStyle = "#c4324c";
+      ctx.fillStyle = pal.asymptote;
       ctx.font = "bold 11.5px sans-serif";
       preset.hLines.forEach((hl) => {
         const pyE = toPxY(hl.y);
@@ -1973,9 +2014,9 @@
     if (preset.breaks) {
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "#d99226";
+      ctx.strokeStyle = pal.breakLine;
       ctx.lineWidth = 1.2;
-      ctx.fillStyle = "#b4690e";
+      ctx.fillStyle = pal.breakText;
       ctx.font = "bold 11px ui-monospace, sans-serif";
       preset.breaks.forEach((bx) => {
         const px = toPxX(bx);
@@ -1986,7 +2027,7 @@
     }
 
     // Function Curve
-    ctx.strokeStyle = "#254d8a";
+    ctx.strokeStyle = pal.curve;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     let drawing = false;
@@ -2021,8 +2062,8 @@
       ctx.save();
       preset.holes.forEach((h) => {
         const hx = toPxX(h.x), hy = toPxY(h.y);
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#254d8a";
+        ctx.fillStyle = pal.holeFill;
+        ctx.strokeStyle = pal.curve;
         ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       });
@@ -2032,17 +2073,17 @@
     // Probe vertical marker & left/right dots
     const pxP = toPxX(ui.labProbeX);
     ctx.save();
-    ctx.strokeStyle = "rgba(15, 123, 85, 0.55)";
+    ctx.strokeStyle = pal.probeLine;
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(pxP, 0); ctx.lineTo(pxP, H); ctx.stroke();
     const fl = preset.fn(ui.labProbeX - 1e-3, ui.labParam);
     const fr = preset.fn(ui.labProbeX + 1e-3, ui.labParam);
     if (isFinite(fl) && Math.abs(fl) < 50) {
-      ctx.fillStyle = "#0f7b55";
+      ctx.fillStyle = pal.probeLeft;
       ctx.beginPath(); ctx.arc(pxP - 2, toPxY(fl), 5, 0, Math.PI * 2); ctx.fill();
     }
     if (isFinite(fr) && Math.abs(fr) < 50) {
-      ctx.fillStyle = "#c4324c";
+      ctx.fillStyle = pal.probeRight;
       ctx.beginPath(); ctx.arc(pxP + 2, toPxY(fr), 5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -2051,16 +2092,57 @@
     if (hoverX !== null) {
       const hy = preset.fn(hoverX, ui.labParam);
       const hpx = toPxX(hoverX);
-      ctx.fillStyle = "rgba(24,34,48,0.88)";
+      ctx.fillStyle = pal.tooltipBg;
       ctx.fillRect(W - 196, 10, 184, 34);
-      ctx.fillStyle = "#fff";
+      if (pal.tooltipBorder !== "transparent") {
+        ctx.strokeStyle = pal.tooltipBorder;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(W - 196, 10, 184, 34);
+      }
+      ctx.fillStyle = pal.tooltipText;
       ctx.font = "12px ui-monospace, monospace";
       ctx.fillText(`x=${hoverX.toFixed(3)}  y=${isFinite(hy) ? hy.toFixed(3) : "—"}`, W - 186, 31);
       if (isFinite(hy) && Math.abs(hy) < 50) {
-        ctx.fillStyle = "#254d8a";
+        ctx.fillStyle = pal.hoverDot;
         ctx.beginPath(); ctx.arc(hpx, toPxY(hy), 4, 0, Math.PI * 2); ctx.fill();
       }
     }
+  }
+
+  // ===== THEME TOGGLE (DARK EYE-CARE / LIGHT) =====
+  const THEME_KEY = "gaoshu_theme_v1";
+
+  function getCurrentTheme() {
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "light" || saved === "dark") return saved;
+    } catch {}
+    return "dark";
+  }
+
+  function applyTheme(theme, { persist = true, silent = false } = {}) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+    }
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) {
+      const isDark = next === "dark";
+      btn.textContent = isDark ? "☀ 浅色" : "🌙 护眼";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.title = isDark ? "切换为明亮浅色主题 (快捷键 T)" : "切换为深色护眼主题 (快捷键 T)";
+    }
+    try { drawPlot(); } catch {}
+    if (!silent) {
+      showToast(next === "dark" ? "已切换为深色护眼模式 🌙" : "已切换为明亮浅色模式 ☀");
+    }
+  }
+
+  function toggleTheme() {
+    applyTheme(getCurrentTheme() === "dark" ? "light" : "dark", { persist: true, silent: false });
   }
 
   // ===== MOBILE SIDEBAR =====
@@ -2071,6 +2153,8 @@
 
   // ===== EVENT WIRING =====
   function init() {
+    applyTheme(getCurrentTheme(), { persist: false, silent: true });
+    document.getElementById("themeToggleBtn")?.addEventListener("click", toggleTheme);
     syncChapterChrome();
     populateTypeSelect();
     updateSidebarStats();
@@ -2387,9 +2471,14 @@
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
-      if (ui.tab !== "practice" || ui.viewMode !== "focus") return;
       const tag = (e.target?.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable) return;
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        toggleTheme();
+        return;
+      }
+      if (ui.tab !== "practice" || ui.viewMode !== "focus") return;
       const list = getFilteredQuestions();
       const idx = list.findIndex((q) => q.id === ui.currentId);
       if (idx < 0) return;

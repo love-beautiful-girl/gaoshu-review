@@ -4,9 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>高数第一章交互复习 · 函数 极限 连续</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("gaoshu_theme_v1");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <link rel="icon" type="image/x-icon" href="./app.ico" />
   <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -165,6 +176,7 @@
             <span>🔥 连对</span>
             <strong id="streakCount">0</strong>
           </div>
+          <button class="ghost-btn theme-toggle-btn" id="themeToggleBtn" title="切换护眼深色 / 明亮浅色主题 (快捷键 T)" aria-label="切换护眼深色或浅色主题">☀ 浅色</button>
           <button class="ghost-btn" id="glossaryBtn" title="零基础名词速查">📖 名词速查</button>
           <button class="ghost-btn" id="toggleAgentBtn" title="打开/收起右侧伴学智能体">🤖 伴学智能体</button>
           <button class="ghost-btn" id="shortcutHelpBtn" title="快捷键说明">⌨ 快捷键</button>
@@ -503,6 +515,7 @@
         <div><kbd>Space</kbd> / <kbd>Enter</kbd><span>展开 / 收起完整精解</span></div>
         <div><kbd>S</kbd><span>收藏 / 取消收藏</span></div>
         <div><kbd>M</kbd><span>标记 / 取消已掌握</span></div>
+        <div><kbd>T</kbd><span>切换护眼深色 / 浅色主题</span></div>
       </div>
     </div>
   </div>
@@ -524,7 +537,7 @@
   <script src="./chapters/ch4.js" onerror="void 0"></script>
   <script src="./chapters/ch5.js" onerror="void 0"></script>
   <script src="./chapters/ch6.js" onerror="void 0"></script>
-  <script src="./app.js?v=9"></script>
-  <script src="./agent.js?v=8"></script>
+  <script src="./app.js?v=10"></script>
+  <script src="./agent.js?v=9"></script>
 </body>
 </html>
